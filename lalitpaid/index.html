@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LalitPaid Admin</title>
+<style>
+:root{
+  --bg:#0E1015; --card:#171A21; --card2:#1D2029; --line:#272B35;
+  --accent:#6C5CE7; --text:#F2F3F7; --muted:#9AA0AE;
+  --ok:#2ED573; --err:#FF6B6B; --warn:#FFA502;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header b{font-size:18px}
+.sp{flex:1}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:980px;margin:0 auto;padding:16px}
+h2{margin:4px 0 14px;font-size:22px}
+h3{margin:0 0 8px}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn.danger{background:transparent;border-color:var(--err);color:var(--err)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:auto}
+label.f{display:block;margin:12px 0 4px;color:var(--muted);font-size:13px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar input{flex:1;min-width:160px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;background:var(--card);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tab{flex:1;background:transparent;border:0;color:var(--muted);padding:9px 6px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tab.on{background:var(--accent);color:#fff}
+.rowh{display:flex;gap:12px;align-items:center}
+.grow{flex:1;min-width:0}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.thumb{width:56px;height:56px;border-radius:14px;background:var(--card2);object-fit:cover;flex:none;border:1px solid var(--line)}
+.thumb.wide{width:120px;height:56px}
+.pill{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--accent);color:var(--accent);padding:1px 9px;border-radius:999px;margin-right:4px}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.pill.red{color:var(--err);border-color:var(--err)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.mut{color:var(--muted);border-color:var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-size:26px}
+.hbar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+.hbar span.n{width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar i{display:block;height:10px;border-radius:6px;background:var(--accent);min-width:2px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px;z-index:20}
+.dlg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;width:100%;max-width:560px}
+.row{display:flex;gap:8px;align-items:center}
+.col{display:flex;flex-direction:column;gap:8px}
+.shots{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+.shots img{width:64px;height:108px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer;flex:none}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats label{border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.cats input{display:none}
+.cats input:checked+span{color:#fff}
+.cats label:has(input:checked){background:var(--accent);border-color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:50;display:none;max-width:90vw}
+.center{max-width:420px;margin:12vh auto;padding:0 16px}
+.err{color:var(--err);margin-top:10px}
+code{background:var(--card2);padding:1px 6px;border-radius:6px}
+@media (prefers-reduced-motion:no-preference){.ov{animation:f .15s ease-out}@keyframes f{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 3200); }
+const TL = { free: "Free", paid: "💎 Paid", premium: "👑 Premium" };
+const byOrder = (a, b) => (a.order ?? 9e15) - (b.order ?? 9e15);
+const tierOf = a => a.tier || ((a.free ?? true) ? "free" : "paid");
+const LIFETIME = 3153600000000;
+const DUR = [["1 Week", 7], ["15 Days", 15], ["1 Month", 30], ["3 Months", 90], ["Lifetime", null]];
+const KEYCH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const fmtDate = t => { const d = t?.toDate ? t.toDate() : null; return d ? d.toLocaleString([], { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "-"; };
+const ms = t => t?.toMillis ? t.toMillis() : 0;
+
+function modal(html, mount) {
+  const m = $("#modal");
+  m.innerHTML = `<div class="ov"><div class="dlg">${html}</div></div>`;
+  $(".ov", m).addEventListener("mousedown", e => { if (e.target.classList.contains("ov")) closeModal(); });
+  mount && mount(m);
+}
+function closeModal() { $("#modal").innerHTML = ""; }
+function confirmBox(title, msg, yes, fn) {
+  modal(`<h3>${esc(title)}</h3><p class="muted">${esc(msg)}</p><div class="row"><button class="btn ghost" data-x>Cancel</button><button class="btn danger" data-ok>${esc(yes)}</button></div>`, m => {
+    $("[data-x]", m).onclick = closeModal;
+    $("[data-ok]", m).onclick = () => { closeModal(); fn(); };
+  });
+}
+
+/* ---------- images (resized in the browser, stored in Firestore like the Android admin) ---------- */
+async function toData(file, maxSide, png) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * k));
+  c.height = Math.max(1, Math.round(bmp.height * k));
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.78);
+}
+function pickImages(maxSide, png, multiple) {
+  return new Promise(res => {
+    const i = document.createElement("input");
+    i.type = "file"; i.accept = "image/*"; i.multiple = !!multiple;
+    i.onchange = async () => {
+      try { res(await Promise.all([...i.files].map(f => toData(f, maxSide, png)))); }
+      catch { toast("Unable to load the photo"); res([]); }
+    };
+    i.click();
+  });
+}
+const thumb = (src, wide) => `<img class="thumb ${wide ? "wide" : ""}" alt="" src="${esc(src || "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")}">`;
+
+/* ---------- Firebase boot ---------- */
+let app, auth, db;
+const col = n => collection(db, n);
+const list = async n => (await getDocs(col(n))).docs.map(d => ({ id: d.id, ...d.data() }));
+
+function boot() {
+  const raw = localStorage.getItem("lp_fb_cfg");
+  if (!raw) return renderSetup();
+  try {
+    app = initializeApp(JSON.parse(raw));
+    auth = getAuth(app);
+    db = getFirestore(app);
+  } catch (e) { return renderSetup("Invalid Firebase config: " + e.message); }
+  onAuthStateChanged(auth, u => u ? startShell(u) : renderLogin());
+}
+
+function renderSetup(err) {
+  $("#app").innerHTML = `<div class="center"><div class="card">
+    <h2>Connect Firebase</h2>
+    <p class="muted">Paste your Firebase <b>web app</b> config once (Firebase console → Project settings → Your apps → Web). It is saved only in this browser, never in the repository.</p>
+    <textarea id="cfg" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." };'></textarea>
+    <div class="err">${esc(err || "")}</div>
+    <div class="btns"><button class="btn" id="saveCfg">Save and continue</button></div>
+  </div></div>`;
+  $("#saveCfg").onclick = () => {
+    const txt = $("#cfg").value, cfg = {};
+    for (const m of txt.matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g)) cfg[m[1]] = m[2];
+    if (!cfg.apiKey || !cfg.projectId || !cfg.appId) return renderSetup("apiKey, projectId and appId are required.");
+    localStorage.setItem("lp_fb_cfg", JSON.stringify(cfg));
+    location.reload();
+  };
+}
+
+function renderLogin(err) {
+  $("#app").innerHTML = `<div class="center"><div class="card">
+    <h2>LalitPaid Admin</h2><p class="muted">Authorized administrators only</p>
+    <label class="f">Email</label><input id="em" type="email" autocomplete="username">
+    <label class="f">Password</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="err" id="le">${esc(err || "")}</div>
+    <div class="btns"><button class="btn" id="go" style="flex:1">Login</button></div>
+    <p class="muted" style="margin-top:14px"><a href="#" id="reset" style="color:var(--muted)">Change Firebase project</a></p>
+  </div></div>`;
+  const go = async () => {
+    const e = $("#em").value.trim(), p = $("#pw").value;
+    if (!e || !p) return ($("#le").textContent = "Enter your email and password");
+    $("#go").disabled = true;
+    try { await signInWithEmailAndPassword(auth, e, p); }
+    catch (x) { $("#go").disabled = false; $("#le").textContent = x.message.replace("Firebase: ", ""); }
+  };
+  $("#go").onclick = go;
+  $("#pw").onkeydown = e => { if (e.key === "Enter") go(); };
+  $("#reset").onclick = e => { e.preventDefault(); localStorage.removeItem("lp_fb_cfg"); location.reload(); };
+}
+
+/* ---------- shell ---------- */
+const VIEWS = [
+  ["dashboard", "📊 Dashboard"], ["apps", "📱 Apps"], ["banners", "🖼️ Banners"], ["chips", "🏷️ Categories"],
+  ["keys", "🔑 Keys"], ["users", "👥 Users"], ["updates", "📢 Updates"], ["requests", "📝 Requests"], ["settings", "⚙️ Settings"]
+];
+let view = "dashboard";
+function startShell(u) {
+  $("#app").innerHTML = `<header><b>LalitPaid Admin</b><span class="sp"></span><span class="muted">${esc(u.email || "")}</span><button class="btn ghost sm" id="out">Logout</button></header>
+  <nav id="nav">${VIEWS.map(v => `<button data-v="${v[0]}">${v[1]}</button>`).join("")}</nav><main id="main"></main>`;
+  $("#out").onclick = () => signOut(auth);
+  $("#nav").onclick = e => { const b = e.target.closest("[data-v]"); if (b) go(b.dataset.v); };
+  go(view);
+}
+async function go(v) {
+  view = v;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("#main").innerHTML = '<p class="muted">Loading…</p>';
+  try { await ({ dashboard: vDash, apps: vApps, banners: vBanners, chips: vChips, keys: vKeys, users: vUsers, updates: vUpdates, requests: vRequests, settings: vSettings })[v](); }
+  catch (e) { $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+const reload = () => go(view);
+
+const ACT = {};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]");
+  if (b && ACT[b.dataset.a]) ACT[b.dataset.a](b.dataset.id, b);
+});
+
+/* ---------- re-ordering (Top / Bottom / Position) ---------- */
+async function moveDocs(name, docs, from, to, after) {
+  if (to < 0 || to >= docs.length || to === from) return;
+  const m = [...docs]; const [x] = m.splice(from, 1); m.splice(to, 0, x);
+  const b = writeBatch(db);
+  m.forEach((d, i) => b.update(doc(db, name, d.id), { order: i }));
+  await b.commit(); toast("Moved"); after();
+}
+function moveMenu(name, docs, id, label, after) {
+  const idx = docs.findIndex(d => d.id === id);
+  modal(`<h3>Move: ${esc(label)}</h3><p class="muted">Now #${idx + 1} of ${docs.length}</p>
+    <div class="col"><button class="btn" data-m="top">⏫ Send to top</button><button class="btn" data-m="bottom">⏬ Send to bottom</button>
+    <div class="row"><input id="pos" type="number" min="1" max="${docs.length}" placeholder="Position number"><button class="btn" data-m="pos">Go</button></div>
+    <button class="btn ghost" data-m="x">Cancel</button></div>`, m => {
+    m.onclick = e => {
+      const k = e.target.dataset && e.target.dataset.m; if (!k) return;
+      const pos = Math.min(docs.length, Math.max(1, parseInt($("#pos").value || "0", 10) || 0));
+      closeModal();
+      if (k === "top") moveDocs(name, docs, idx, 0, after);
+      if (k === "bottom") moveDocs(name, docs, idx, docs.length - 1, after);
+      if (k === "pos" && pos) moveDocs(name, docs, idx, pos - 1, after);
+    };
+  });
+}
+
+/* ---------- push notification (token stays in THIS browser only) ---------- */
+async function sendPush(title, body) {
+  const t = localStorage.getItem("lp_gh_token");
+  if (!t) return { ok: false, msg: "No GitHub token saved (Settings → Push notifications)" };
+  const owner = localStorage.getItem("lp_gh_owner") || "gamingwithlalu2006-prog";
+  const repo = localStorage.getItem("lp_gh_repo") || "lalitpaid-push";
+  const wf = localStorage.getItem("lp_gh_wf") || "notify.yml";
+  try {
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/${wf}/dispatches`, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json", "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "main", inputs: { title, body } })
+    });
+    return r.ok ? { ok: true } : { ok: false, msg: "GitHub error " + r.status };
+  } catch (e) { return { ok: false, msg: e.message }; }
+}
+
+/* ================= DASHBOARD ================= */
+async function vDash() {
+  const [apps, ups, keys, bans] = await Promise.all([list("apps"), list("updates"), list("keys"), list("banners")]);
+  const dl = apps.reduce((s, a) => s + (a.downloads || 0), 0);
+  const by = t => apps.filter(a => tierOf(a) === t).length;
+  const top = [...apps].sort((a, b) => (b.downloads || 0) - (a.downloads || 0)).slice(0, 15);
+  const maxD = top[0]?.downloads || 1;
+  const active = keys.filter(k => k.status === "active").length;
+  const devs = keys.reduce((s, k) => s + (k.devices?.length || 0), 0);
+  const bsorted = [...bans].sort((a, b) => (b.clicks || 0) - (a.clicks || 0));
+  const maxC = bsorted[0]?.clicks || 1;
+  $("#main").innerHTML = `<h2>Dashboard</h2>
+  <div class="stats">
+    <div class="stat"><b>${apps.length}</b><span class="muted">Apps (Free ${by("free")} · Paid ${by("paid")} · Premium ${by("premium")})</span></div>
+    <div class="stat"><b style="color:var(--ok)">${dl}</b><span class="muted">Downloads</span></div>
+    <div class="stat"><b>${ups.length}</b><span class="muted">Updates posted</span></div>
+    <div class="stat"><b>${active}/${keys.length}</b><span class="muted">Active keys · ${devs} devices</span></div>
+  </div>
+  <div class="card"><h3>Downloads per app (top 15)</h3>${top.map(a => `<div class="hbar"><span class="n">${esc(a.name)}</span><i style="width:${Math.max(2, (a.downloads || 0) / maxD * 55)}%"></i><span>${a.downloads || 0}</span></div>`).join("") || '<p class="muted">No apps yet</p>'}</div>
+  <div class="card"><h3>Banner clicks</h3>${bsorted.map(b => `<div class="hbar"><span class="n">${esc(b.title)}</span><i style="width:${Math.max(2, (b.clicks || 0) / maxC * 55)}%"></i><span>${b.clicks || 0}</span></div>`).join("") || '<p class="muted">No banners yet</p>'}</div>`;
+}
+
+/* ================= APPS ================= */
+let appTab = "free", appQ = "", appsCache = [];
+async function vApps() { appsCache = await list("apps"); drawApps(); }
+function tierDocs() { return appsCache.filter(a => tierOf(a) === appTab).sort(byOrder); }
+function drawApps() {
+  $("#main").innerHTML = `<h2>Apps</h2>
+  <div class="bar"><button class="btn" data-a="app-new">+ New App</button><input id="q" placeholder="Search apps…" value="${esc(appQ)}"></div>
+  <div class="tabs">${["free", "paid", "premium"].map(t => `<button class="tab ${t === appTab ? "on" : ""}" data-a="app-tab" data-id="${t}">${TL[t]} (${appsCache.filter(a => tierOf(a) === t).length})</button>`).join("")}</div>
+  <div class="bar"><span class="muted">Quick sort:</span>
+    <button class="btn ghost sm" data-a="app-sort" data-id="0">🕒 Newest</button>
+    <button class="btn ghost sm" data-a="app-sort" data-id="1">⬇ Top downloads</button>
+    <button class="btn ghost sm" data-a="app-sort" data-id="2">A–Z</button></div>
+  <div id="rows"></div>`;
+  $("#q").oninput = e => { appQ = e.target.value; drawAppRows(); };
+  drawAppRows();
+}
+function drawAppRows() {
+  const q = appQ.trim().toLowerCase();
+  const rows = tierDocs().filter(a => !q || (a.name || "").toLowerCase().includes(q) || (a.category || "").toLowerCase().includes(q));
+  $("#rows").innerHTML = rows.map(a => `<div class="card"><div class="rowh">${thumb(a.icon)}<div class="grow">
+    <b>${esc(a.name)}</b> ${a.version ? `<span class="pill">v${esc(a.version)}</span>` : ""}
+    <div class="muted">${esc(a.category || "")}</div>
+    <div class="muted">⭐ ${esc(a.rating ?? "-")} · 📦 ${esc(a.size ?? "-")} · ⬇ ${a.downloads || 0} · 🏷️ ${(a.cats || []).length}</div>
+    ${a.hidden ? '<span class="pill red">HIDDEN</span>' : ""}${a.maintenance ? '<span class="pill warn">MAINTENANCE</span>' : ""}
+  </div></div><div class="btns">
+    <button class="btn ghost sm" data-a="app-edit" data-id="${a.id}">Edit</button>
+    <button class="btn ${a.maintenance ? "danger" : "ghost"} sm" data-a="app-maint" data-id="${a.id}">Maint ${a.maintenance ? "ON" : "OFF"}</button>
+    <button class="btn ghost sm" data-a="app-hide" data-id="${a.id}">${a.hidden ? "Show" : "Hide"}</button>
+    <button class="btn ghost sm" data-a="app-top" data-id="${a.id}">⏫ Top</button>
+    <button class="btn ghost sm" data-a="app-move" data-id="${a.id}">Move</button>
+    <button class="btn danger sm" data-a="app-del" data-id="${a.id}">Delete</button></div></div>`).join("") || '<p class="muted">No apps in this plan yet</p>';
+}
+ACT["app-tab"] = id => { appTab = id; drawApps(); };
+ACT["app-new"] = () => openAppForm(null);
+ACT["app-edit"] = id => openAppForm(appsCache.find(a => a.id === id));
+ACT["app-maint"] = async id => { const a = appsCache.find(x => x.id === id); await updateDoc(doc(db, "apps", id), { maintenance: !a.maintenance }); vApps(); };
+ACT["app-hide"] = async id => { const a = appsCache.find(x => x.id === id); await updateDoc(doc(db, "apps", id), { hidden: !a.hidden }); vApps(); };
+ACT["app-top"] = id => { const d = tierDocs(); moveDocs("apps", d, d.findIndex(x => x.id === id), 0, vApps); };
+ACT["app-move"] = id => moveMenu("apps", tierDocs(), id, appsCache.find(a => a.id === id)?.name, vApps);
+ACT["app-del"] = id => confirmBox("Delete app?", appsCache.find(a => a.id === id)?.name || "", "Delete", async () => { await deleteDoc(doc(db, "apps", id)); toast("Deleted"); vApps(); });
+ACT["app-sort"] = id => confirmBox("Sort apps?", `This replaces the current order of the ${appTab.toUpperCase()} apps.`, "Sort", async () => {
+  const d = tierDocs(), m = +id;
+  d.sort(m === 0 ? (a, b) => ms(b.createdAt) - ms(a.createdAt) : m === 1 ? (a, b) => (b.downloads || 0) - (a.downloads || 0) : (a, b) => (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase()));
+  const b = writeBatch(db); d.forEach((x, i) => b.update(doc(db, "apps", x.id), { order: i })); await b.commit(); toast("Sorted"); vApps();
+});
+
+async function openAppForm(a) {
+  const chips = (await list("chips")).filter(c => c.type === "tag").sort(byOrder);
+  let link = "";
+  if (a) { try { const s = await getDoc(doc(db, "apps", a.id, "private", "data")); link = s.exists() ? (s.data().link || "") : ""; } catch { } }
+  const v = k => esc(a?.[k] ?? "");
+  let iconData = (a?.icon || "").startsWith("data:") ? a.icon : "";
+  const shots = [...(a?.screenshots || [])];
+  const sel = new Set(a?.cats || []);
+  modal(`<h3>${a ? "Edit app" : "New app"}</h3>
+    <label class="f">App name *</label><input id="f_name" value="${v("name")}" placeholder="e.g. Movie Box">
+    <label class="f">Plan</label><select id="f_tier">${["free", "paid", "premium"].map(t => `<option value="${t}" ${(a ? tierOf(a) : appTab) === t ? "selected" : ""}>${TL[t]}</option>`).join("")}</select>
+    <div class="muted" style="font-size:12px;margin-top:4px">Paid: Paid or Premium key. Premium: only Premium key.</div>
+    <div class="row"><div class="grow"><label class="f">Version</label><input id="f_ver" value="${v("version")}" placeholder="e.g. 1.2"></div>
+    <div class="grow"><label class="f">Rating</label><input id="f_rate" value="${v("rating")}" placeholder="e.g. 4.8"></div>
+    <div class="grow"><label class="f">Size (MB)</label><input id="f_size" value="${v("size")}" placeholder="e.g. 63.0"></div></div>
+    <label class="f">Category text (shown on the app card)</label><input id="f_cat" value="${v("category")}" placeholder="e.g. Entertainment / OTT Streaming">
+    <label class="f">Download link *</label><input id="f_link" value="${esc(link)}" placeholder="https://...">
+    <label class="f">Categories (shown on the Free, Paid and Premium tabs)</label>
+    <div class="cats" id="f_cats">${chips.map(c => `<label><input type="checkbox" value="${esc(c.id)}" ${sel.has(c.id) ? "checked" : ""}><span>${esc(c.label)}</span></label>`).join("") || '<span class="muted">Create "Category" type categories first.</span>'}</div>
+    <label class="f">Icon</label><div class="row"><img id="f_iconimg" class="thumb" alt="" src="${esc(iconData || a?.icon || "")}"><button class="btn ghost sm" id="f_iconpick">📷 Choose photo</button><button class="btn danger sm" id="f_iconclr">Remove</button></div>
+    <input id="f_icon" style="margin-top:8px" placeholder="Or icon link (https://...)" value="${esc(iconData ? "" : (a?.icon || ""))}">
+    <label class="f">Screenshots (tap one to remove)</label><div class="shots" id="f_shots"></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost sm" id="f_addshots">📷 Add photos</button><input id="f_shotlink" placeholder="Or paste a screenshot link"><button class="btn ghost sm" id="f_addlink">Add</button></div>
+    <label class="f">About / description</label><textarea id="f_desc">${esc(a?.desc || "")}</textarea>
+    <div class="chk"><input type="checkbox" id="f_hidden" ${a?.hidden ? "checked" : ""}><label for="f_hidden">Hidden from users</label></div>
+    <div class="chk"><input type="checkbox" id="f_notify" ${a ? "" : "checked"}><label for="f_notify">Post to Updates and send a push notification</label></div>
+    <div class="btns"><button class="btn" id="f_save" style="flex:1">${a ? "Save changes" : "Add app"}</button><button class="btn ghost" id="f_cancel">Cancel</button></div>`, m => {
+    const drawShots = () => {
+      $("#f_shots", m).innerHTML = shots.map((s, i) => `<img src="${esc(s)}" data-i="${i}" alt="">`).join("") || '<span class="muted">None yet</span>';
+    };
+    drawShots();
+    $("#f_shots", m).onclick = e => { const i = e.target.dataset?.i; if (i !== undefined) { shots.splice(+i, 1); drawShots(); } };
+    $("#f_iconpick", m).onclick = async () => { const r = await pickImages(192, true, false); if (r[0]) { iconData = r[0]; $("#f_iconimg", m).src = r[0]; $("#f_icon", m).value = ""; } };
+    $("#f_iconclr", m).onclick = () => { iconData = ""; $("#f_icon", m).value = ""; $("#f_iconimg", m).removeAttribute("src"); };
+    $("#f_addshots", m).onclick = async () => { shots.push(...await pickImages(720, false, true)); drawShots(); };
+    $("#f_addlink", m).onclick = () => { const u = $("#f_shotlink", m).value.trim(); if (u) { shots.push(u); $("#f_shotlink", m).value = ""; drawShots(); } };
+    $("#f_cancel", m).onclick = closeModal;
+    $("#f_save", m).onclick = async () => {
+      const name = $("#f_name", m).value.trim(), lk = $("#f_link", m).value.trim();
+      if (!name || !lk) return toast("App name and download link are required");
+      const iconFinal = iconData || $("#f_icon", m).value.trim();
+      if (iconFinal.length + shots.reduce((s, x) => s + x.length, 0) > 850000) return toast("Photos are too large. Remove a few screenshots.");
+      const tier = $("#f_tier", m).value;
+      const data = {
+        name, tier, free: tier === "free", version: $("#f_ver", m).value.trim(), category: $("#f_cat", m).value.trim(),
+        rating: $("#f_rate", m).value.trim(), size: $("#f_size", m).value.trim(), icon: iconFinal, screenshots: shots,
+        desc: $("#f_desc", m).value.trim(), cats: [...m.querySelectorAll("#f_cats input:checked")].map(i => i.value),
+        hidden: $("#f_hidden", m).checked, updatedAt: serverTimestamp()
+      };
+      const notify = $("#f_notify", m).checked;
+      $("#f_save", m).disabled = true;
+      try {
+        let id = a?.id;
+        if (!a) { data.createdAt = serverTimestamp(); data.order = -Date.now(); data.downloads = 0; id = (await addDoc(col("apps"), data)).id; }
+        else await updateDoc(doc(db, "apps", id), data);
+        await setDoc(doc(db, "apps", id, "private", "data"), { link: lk });
+        appTab = tier; toast(a ? "Saved" : "App added"); closeModal(); vApps();
+        if (notify) {
+          const ver = data.version;
+          const t = a ? "App updated" : "New app available";
+          const b = a ? (ver ? `${name} has been updated to v${ver}` : `${name} has been updated`) : `${name} is now available on LalitPaid`;
+          await addDoc(col("updates"), { title: t, text: b, appId: id, createdAt: serverTimestamp() });
+          const r = await sendPush(t, b); if (!r.ok) toast("Notification not sent: " + r.msg);
+        }
+      } catch (e) { const sv = $("#f_save", m); if (sv) sv.disabled = false; toast(e.message); }
+    };
+  });
+}
+
+/* ================= BANNERS ================= */
+let banCache = [];
+async function vBanners() { banCache = (await list("banners")).sort(byOrder); drawBanners(); }
+function drawBanners() {
+  $("#main").innerHTML = `<h2>Banners</h2><div class="bar"><button class="btn" data-a="ban-new">+ New Banner</button></div>
+  <p class="muted">Tip: use a wide image, about 12:5 (e.g. 1200×500). It fills the whole banner on the home screen.</p>
+  ${banCache.map(b => `<div class="card"><div class="rowh">${thumb(b.image, true)}<div class="grow"><b>${esc(b.title)}</b> ${b.version ? `<span class="pill">v${esc(b.version)}</span>` : ""}
+    <span class="pill ${(b.active ?? true) ? "ok" : "mut"}">${(b.active ?? true) ? "LIVE" : "HIDDEN"}</span>
+    <div class="muted">${esc(b.button || "GET")} → ${esc(b.link || "-")}</div><div style="color:var(--ok)">Clicks: ${b.clicks || 0}</div></div></div>
+    <div class="btns"><button class="btn ghost sm" data-a="ban-edit" data-id="${b.id}">Edit</button><button class="btn ghost sm" data-a="ban-top" data-id="${b.id}">⏫ Top</button>
+    <button class="btn ghost sm" data-a="ban-move" data-id="${b.id}">Move</button><button class="btn danger sm" data-a="ban-del" data-id="${b.id}">Delete</button></div></div>`).join("") || '<p class="muted">No banners yet</p>'}`;
+}
+ACT["ban-new"] = () => openBannerForm(null);
+ACT["ban-edit"] = id => openBannerForm(banCache.find(b => b.id === id));
+ACT["ban-top"] = id => moveDocs("banners", banCache, banCache.findIndex(b => b.id === id), 0, vBanners);
+ACT["ban-move"] = id => moveMenu("banners", banCache, id, banCache.find(b => b.id === id)?.title, vBanners);
+ACT["ban-del"] = id => confirmBox("Delete banner?", banCache.find(b => b.id === id)?.title || "", "Delete", async () => { await deleteDoc(doc(db, "banners", id)); vBanners(); });
+function openBannerForm(b) {
+  let img = b?.image || "", ic = b?.icon || "";
+  modal(`<h3>${b ? "Edit banner" : "New banner"}</h3>
+    <label class="f">Title *</label><input id="b_title" value="${esc(b?.title || "")}" placeholder="e.g. Sony LIV: Series, Shows, Movie">
+    <div class="row"><div class="grow"><label class="f">Version</label><input id="b_ver" value="${esc(b?.version || "")}" placeholder="e.g. 6.38.20"></div>
+    <div class="grow"><label class="f">Button text</label><input id="b_btn" value="${esc(b ? b.button || "GET" : "GET")}"></div></div>
+    <label class="f">Button link *</label><input id="b_link" value="${esc(b?.link || "")}" placeholder="https://...">
+    <label class="f">Background photo * (wide, about 12:5)</label><div class="row"><img id="b_imgp" class="thumb wide" alt="" ${img ? `src="${esc(img)}"` : ""}><button class="btn ghost sm" id="b_imgpick">📷 Choose photo</button></div>
+    <label class="f">App icon photo</label><div class="row"><img id="b_icp" class="thumb" alt="" ${ic ? `src="${esc(ic)}"` : ""}><button class="btn ghost sm" id="b_icpick">📷 Choose photo</button><button class="btn danger sm" id="b_icclr">Remove</button></div>
+    <div class="chk"><input type="checkbox" id="b_act" ${(b?.active ?? true) ? "checked" : ""}><label for="b_act">Visible</label></div>
+    <div class="btns"><button class="btn" id="b_save" style="flex:1">${b ? "Save changes" : "Add banner"}</button><button class="btn ghost" id="b_cancel">Cancel</button></div>`, m => {
+    $("#b_imgpick", m).onclick = async () => { const r = await pickImages(1000, false, false); if (r[0]) { img = r[0]; $("#b_imgp", m).src = img; } };
+    $("#b_icpick", m).onclick = async () => { const r = await pickImages(256, true, false); if (r[0]) { ic = r[0]; $("#b_icp", m).src = ic; } };
+    $("#b_icclr", m).onclick = () => { ic = ""; $("#b_icp", m).removeAttribute("src"); };
+    $("#b_cancel", m).onclick = closeModal;
+    $("#b_save", m).onclick = async () => {
+      const t = $("#b_title", m).value.trim(), l = $("#b_link", m).value.trim();
+      if (!t || !l) return toast("Title and link are required");
+      if (!img) return toast("Background photo is required");
+      if (img.length + ic.length > 900000) return toast("Photos are too large. Use smaller images.");
+      const data = { title: t, version: $("#b_ver", m).value.trim(), button: $("#b_btn", m).value.trim() || "GET", link: l, image: img, icon: ic, active: $("#b_act", m).checked, updatedAt: serverTimestamp() };
+      if (!b) { data.createdAt = serverTimestamp(); data.order = -Date.now(); data.clicks = 0; }
+      try { await setDoc(b ? doc(db, "banners", b.id) : doc(col("banners")), data, { merge: true }); toast("Banner saved"); closeModal(); vBanners(); }
+      catch (e) { toast(e.message); }
+    };
+  });
+}
+
+/* ================= CATEGORIES (chips) ================= */
+let chipCache = [];
+const CT = { all: "All apps", popular: "Popular (top 30 downloads)", tag: "Category (select apps)" };
+async function vChips() { chipCache = (await list("chips")).sort(byOrder); drawChips(); }
+function drawChips() {
+  $("#main").innerHTML = `<h2>Categories</h2>
+  <div class="bar"><button class="btn" data-a="chip-new">+ New Category</button><button class="btn ghost" data-a="chip-seed">Add default categories</button></div>
+  <p class="muted">Categories appear on the Free, Paid and Premium tabs of the user app. Assign apps to a category from the app form.</p>
+  ${chipCache.map(c => `<div class="card"><b>${esc(c.label)}</b> <span class="pill ${(c.active ?? true) ? "ok" : "mut"}">${(c.active ?? true) ? "LIVE" : "HIDDEN"}</span>
+   <div class="muted">Type: ${esc(CT[c.type] || CT.tag)}</div><div class="btns">
+   <button class="btn ghost sm" data-a="chip-edit" data-id="${c.id}">Edit</button><button class="btn ghost sm" data-a="chip-top" data-id="${c.id}">⏫ Top</button>
+   <button class="btn ghost sm" data-a="chip-move" data-id="${c.id}">Move</button><button class="btn danger sm" data-a="chip-del" data-id="${c.id}">Delete</button></div></div>`).join("") || '<p class="muted">No categories yet. Tap "Add default categories".</p>'}`;
+}
+ACT["chip-new"] = () => openChipForm(null);
+ACT["chip-edit"] = id => openChipForm(chipCache.find(c => c.id === id));
+ACT["chip-top"] = id => moveDocs("chips", chipCache, chipCache.findIndex(c => c.id === id), 0, vChips);
+ACT["chip-move"] = id => moveMenu("chips", chipCache, id, chipCache.find(c => c.id === id)?.label, vChips);
+ACT["chip-del"] = id => confirmBox("Delete category?", chipCache.find(c => c.id === id)?.label || "", "Delete", async () => { await deleteDoc(doc(db, "chips", id)); vChips(); });
+ACT["chip-seed"] = async () => {
+  const have = new Set(chipCache.map(c => c.id));
+  const defs = [["all", "All Apps", "all"], ["popular", "Popular", "popular"], ["drama", "Trending Drama Apps", "tag"], ["adult", "18+ Apps 🔞", "tag"], ["ott", "OTT", "tag"]];
+  const b = writeBatch(db); let n = 0;
+  defs.forEach((d, i) => { if (!have.has(d[0])) { b.set(doc(db, "chips", d[0]), { label: d[1], type: d[2], active: true, order: chipCache.length + i }); n++; } });
+  if (!n) return toast("All default categories already exist");
+  await b.commit(); toast("Default categories added"); vChips();
+};
+function openChipForm(c) {
+  modal(`<h3>${c ? "Edit category" : "New category"}</h3>
+    <label class="f">Category name *</label><input id="c_label" value="${esc(c?.label || "")}" placeholder="e.g. OTT">
+    <label class="f">Type</label><select id="c_type">${Object.entries(CT).map(([k, t]) => `<option value="${k}" ${(c?.type || "tag") === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <div class="muted" style="font-size:12px;margin-top:4px">A "Category" type shows only apps that have it selected in the app form.</div>
+    <div class="chk"><input type="checkbox" id="c_act" ${(c?.active ?? true) ? "checked" : ""}><label for="c_act">Visible</label></div>
+    <div class="btns"><button class="btn" id="c_save" style="flex:1">${c ? "Save changes" : "Add category"}</button><button class="btn ghost" id="c_cancel">Cancel</button></div>`, m => {
+    $("#c_cancel", m).onclick = closeModal;
+    $("#c_save", m).onclick = async () => {
+      const name = $("#c_label", m).value.trim(); if (!name) return toast("Enter a category name");
+      const data = { label: name, type: $("#c_type", m).value, active: $("#c_act", m).checked };
+      let id = c?.id;
+      if (!c) { data.order = Date.now(); id = "c_" + name.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12) + "_" + (1000 + Math.floor(Math.random() * 9000)); }
+      try { await setDoc(doc(db, "chips", id), data, { merge: true }); toast("Category saved"); closeModal(); vChips(); } catch (e) { toast(e.message); }
+    };
+  });
+}
+
+/* ================= KEYS ================= */
+let keyCache = [], keyQ = "", keyF = "all";
+const durLabel = k => { const m = k.validMs; if (m == null) return (k.validDays || 0) + " days"; return m >= LIFETIME ? "Lifetime" : Math.round(m / 864e5) + " days"; };
+const newKeyId = () => { const p = () => [...crypto.getRandomValues(new Uint8Array(4))].map(x => KEYCH[x % KEYCH.length]).join(""); return `LM-${p()}-${p()}-${p()}`; };
+async function vKeys() { keyCache = (await list("keys")).sort((a, b) => ms(b.createdAt) - ms(a.createdAt)); drawKeys(); }
+function drawKeys() {
+  $("#main").innerHTML = `<h2>Keys</h2><div class="bar"><button class="btn" data-a="key-new">+ New Key(s)</button><input id="kq" placeholder="Search keys…" value="${esc(keyQ)}">
+    <select id="kf" style="width:auto"><option value="all">All</option><option value="active">Active</option><option value="blocked">Blocked</option></select></div><div id="krows"></div>`;
+  $("#kf").value = keyF;
+  $("#kq").oninput = e => { keyQ = e.target.value; drawKeyRows(); };
+  $("#kf").onchange = e => { keyF = e.target.value; drawKeyRows(); };
+  drawKeyRows();
+}
+function drawKeyRows() {
+  const q = keyQ.trim().toLowerCase();
+  const rows = keyCache.filter(k => (keyF === "all" || k.status === keyF) && (!q || k.id.toLowerCase().includes(q)));
+  $("#krows").innerHTML = `<p class="muted">Showing ${rows.length} of ${keyCache.length}</p>` + rows.map(k => {
+    const on = k.status === "active";
+    return `<div class="card"><b>${esc(k.id)}</b> <span class="pill ${on ? "ok" : "red"}">${on ? "ACTIVE" : "BLOCKED"}</span>
+    <div class="muted">${esc((k.plan || "paid").toUpperCase())} · ${esc(durLabel(k))} · Devices ${(k.devices || []).length}/${k.maxDevices || 1}</div>
+    <div class="btns"><button class="btn ${on ? "danger" : ""} sm" data-a="key-toggle" data-id="${k.id}">${on ? "Block" : "Unblock"}</button>
+    <button class="btn ghost sm" data-a="key-dev" data-id="${k.id}">Max devices</button><button class="btn ghost sm" data-a="key-reset" data-id="${k.id}">Reset devices</button>
+    <button class="btn ghost sm" data-a="key-copy" data-id="${k.id}">Copy</button><button class="btn danger sm" data-a="key-del" data-id="${k.id}">Delete</button></div></div>`;
+  }).join("");
+}
+ACT["key-toggle"] = async id => { const k = keyCache.find(x => x.id === id); await updateDoc(doc(db, "keys", id), { status: k.status === "active" ? "blocked" : "active" }); vKeys(); };
+ACT["key-copy"] = id => navigator.clipboard.writeText(id).then(() => toast("Copied"));
+ACT["key-del"] = id => confirmBox("Delete key?", id, "Delete", async () => { await deleteDoc(doc(db, "keys", id)); vKeys(); });
+ACT["key-reset"] = id => confirmBox("Reset devices?", `All devices will be removed from ${id}.`, "Reset", async () => { await updateDoc(doc(db, "keys", id), { devices: [] }); vKeys(); });
+ACT["key-dev"] = id => {
+  const k = keyCache.find(x => x.id === id);
+  modal(`<h3>Max devices: ${esc(id)}</h3><input id="md" type="number" min="1" value="${k.maxDevices || 1}"><div class="btns"><button class="btn" id="md_ok">Save</button><button class="btn ghost" id="md_x">Cancel</button></div>`, m => {
+    $("#md_x", m).onclick = closeModal;
+    $("#md_ok", m).onclick = async () => { const v = parseInt($("#md", m).value, 10); if (!(v >= 1)) return toast("Enter a number 1 or higher"); await updateDoc(doc(db, "keys", id), { maxDevices: v }); closeModal(); vKeys(); };
+  });
+};
+ACT["key-new"] = () => {
+  modal(`<h3>New key(s)</h3>
+    <label class="f">Plan</label><select id="k_plan"><option value="paid">💎 Paid</option><option value="premium">👑 Premium</option></select>
+    <label class="f">Duration</label><select id="k_dur">${DUR.map((d, i) => `<option value="${i}" ${i === 2 ? "selected" : ""}>${d[0]}</option>`).join("")}</select>
+    <label class="f">Max devices (how many devices one key works on)</label><input id="k_max" type="number" min="1" value="1">
+    <label class="f">How many keys to create (1 to 100)</label><input id="k_cnt" type="number" min="1" max="100" value="1">
+    <label class="f">Custom key (for 1 key only; leave empty to auto-generate)</label><input id="k_custom" placeholder="LM-XXXX-XXXX-XXXX">
+    <div class="btns"><button class="btn" id="k_ok" style="flex:1">Create key(s)</button><button class="btn ghost" id="k_x">Cancel</button></div>`, m => {
+    $("#k_x", m).onclick = closeModal;
+    $("#k_ok", m).onclick = async () => {
+      const mx = parseInt($("#k_max", m).value, 10); if (!(mx >= 1)) return toast("Max devices must be 1 or more");
+      const cnt = Math.min(100, Math.max(1, parseInt($("#k_cnt", m).value, 10) || 1));
+      const custom = $("#k_custom", m).value.trim().toUpperCase();
+      if (custom && cnt > 1) return toast("A custom key works only when creating 1 key");
+      const d = DUR[+$("#k_dur", m).value][1];
+      const validMs = d == null ? LIFETIME : d * 864e5;
+      const ids = custom ? [custom] : Array.from({ length: cnt }, newKeyId);
+      if (custom && (await getDoc(doc(db, "keys", custom))).exists()) return toast("This key already exists");
+      const b = writeBatch(db);
+      ids.forEach(id => b.set(doc(db, "keys", id), { status: "active", plan: $("#k_plan", m).value, validMs, maxDevices: mx, devices: [], createdAt: serverTimestamp() }));
+      try { await b.commit(); } catch (e) { return toast(e.message); }
+      modal(`<h3>${ids.length} key(s) created</h3><textarea readonly style="min-height:160px">${esc(ids.join("\n"))}</textarea><div class="btns"><button class="btn" id="cp">Copy all</button><button class="btn ghost" id="cl">Close</button></div>`, m2 => {
+        $("#cp", m2).onclick = () => navigator.clipboard.writeText(ids.join("\n")).then(() => toast("Copied"));
+        $("#cl", m2).onclick = () => { closeModal(); vKeys(); };
+      });
+    };
+  });
+};
+
+/* ================= USERS ================= */
+async function vUsers() {
+  const us = (await list("users")).sort((a, b) => ms(b.at) - ms(a.at));
+  $("#main").innerHTML = `<h2>Users</h2><p class="muted">Total: ${us.length}</p>` + (us.map(u => `<div class="card"><b>${esc(u.key || "-")}</b>
+    <div class="muted">UID: ${esc(u.id.slice(0, 12))}… · Last active: ${esc(fmtDate(u.at))}</div>
+    <div class="btns"><button class="btn danger sm" data-a="user-del" data-id="${u.id}">Unlink</button></div></div>`).join("") || '<p class="muted">No users yet</p>');
+}
+ACT["user-del"] = id => confirmBox("Unlink user?", "This device will be unlinked from its key.", "Unlink", async () => { await deleteDoc(doc(db, "users", id)); vUsers(); });
+
+/* ================= UPDATES ================= */
+async function vUpdates() {
+  const ups = (await list("updates")).sort((a, b) => ms(b.createdAt) - ms(a.createdAt));
+  $("#main").innerHTML = `<h2>Updates</h2><div class="card">
+    <label class="f" style="margin-top:0">Title</label><input id="u_t" placeholder="e.g. LalitMods">
+    <label class="f">Message</label><textarea id="u_m" placeholder="e.g. A new app is now available"></textarea>
+    <div class="chk"><input type="checkbox" id="u_p" checked><label for="u_p">Also send a push notification to all users</label></div>
+    <div class="btns"><button class="btn" id="u_post">Post</button></div></div>
+  ${ups.map(u => `<div class="card"><b>${esc(u.title)}</b>${u.appId ? ' <span class="pill">linked app</span>' : ""}<div class="muted">${esc(fmtDate(u.createdAt))}</div>
+    <p>${esc(u.text)}</p><div class="btns"><button class="btn danger sm" data-a="up-del" data-id="${u.id}">Delete</button></div></div>`).join("") || '<p class="muted">No updates yet</p>'}`;
+  $("#u_post").onclick = async () => {
+    const t = $("#u_t").value.trim(), m = $("#u_m").value.trim();
+    if (!t || !m) return toast("Enter both a title and a message");
+    const push = $("#u_p").checked;
+    await addDoc(col("updates"), { title: t, text: m, createdAt: serverTimestamp() });
+    toast("Update posted");
+    if (push) { const r = await sendPush(t, m); toast(r.ok ? "Notification sent" : "Notification not sent: " + r.msg); }
+    vUpdates();
+  };
+}
+ACT["up-del"] = id => confirmBox("Delete update?", "", "Delete", async () => { await deleteDoc(doc(db, "updates", id)); vUpdates(); });
+
+/* ================= REQUESTS ================= */
+let reqGroups = [];
+async function vRequests() {
+  const rs = await list("requests");
+  const g = {};
+  rs.forEach(r => { const k = (r.name || "").toLowerCase().trim(); (g[k] = g[k] || []).push(r.id); });
+  reqGroups = Object.entries(g).sort((a, b) => b[1].length - a[1].length);
+  $("#main").innerHTML = `<h2>App requests</h2>` + (reqGroups.map(([n, ids], i) => `<div class="card"><b>${esc(n)}</b> · ${ids.length} ${ids.length === 1 ? "request" : "requests"}
+    <div class="btns"><button class="btn danger sm" data-a="req-clear" data-id="${i}">Clear</button></div></div>`).join("") || '<p class="muted">No requests yet</p>');
+}
+ACT["req-clear"] = async i => { const b = writeBatch(db); reqGroups[+i][1].forEach(id => b.delete(doc(db, "requests", id))); await b.commit(); vRequests(); };
+
+/* ================= SETTINGS ================= */
+async function vSettings() {
+  const [m, p, q] = await Promise.all([getDoc(doc(db, "config", "main")), getDoc(doc(db, "config", "tgPaid")), getDoc(doc(db, "config", "tgPremium"))]);
+  const c = m.exists() ? m.data() : {};
+  let logo = (c.logo || "").startsWith("data:") ? c.logo : "";
+  const g = k => esc(c[k] || "");
+  $("#main").innerHTML = `<h2>Settings</h2><div class="card">
+    <label class="f" style="margin-top:0">Telegram link (Join Telegram on the home screen)</label><input id="s_tg" value="${g("telegram")}" placeholder="https://t.me/...">
+    <label class="f">Paid Telegram link (only Paid / Premium key users)</label><input id="s_tgp" value="${esc(p.exists() ? p.data().url || "" : "")}" placeholder="https://t.me/...">
+    <label class="f">Premium Telegram link (only Premium key users)</label><input id="s_tgm" value="${esc(q.exists() ? q.data().url || "" : "")}" placeholder="https://t.me/...">
+    <label class="f">Logo</label><div class="row"><img id="s_lp" class="thumb" alt="" src="${esc(logo || c.logo || "")}"><button class="btn ghost sm" id="s_lpick">📷 Choose photo</button></div>
+    <input id="s_logo" style="margin-top:8px" placeholder="Or logo link (https://...)" value="${esc(logo ? "" : (c.logo || ""))}">
+    <label class="f">App title</label><input id="s_title" value="${g("title")}" placeholder="e.g. LalitPaid">
+    <label class="f">Subtitle</label><input id="s_sub" value="${g("subtitle")}" placeholder="e.g. LALIT CREATIVE">
+    <label class="f">Footer text</label><input id="s_foot" value="${g("footer")}" placeholder="e.g. © LalitPaid · Lalit Creative">
+    <label class="f">Latest app version (users on an older version see an update prompt)</label><input id="s_ver" value="${g("latestVersion")}" placeholder="e.g. 2.1.0">
+    <label class="f">Update link</label><input id="s_upd" value="${g("updateUrl")}" placeholder="https://... (update download link)">
+    <label class="f">Maintenance message (shown when maintenance is ON)</label><input id="s_mm" value="${g("maintenanceMsg")}" placeholder="e.g. We are updating, please come back soon">
+    <div class="chk"><input type="checkbox" id="s_maint" ${c.maintenance ? "checked" : ""}><label for="s_maint">Maintenance mode ON (the entire app is closed)</label></div>
+    <div class="btns"><button class="btn" id="s_save">Save settings</button></div></div>
+  <div class="card"><h3>Push notifications</h3><p class="muted">The GitHub token is kept only in this browser. Never put it in the repository.</p>
+    <label class="f">GitHub token (Actions: read &amp; write on the push repo)</label><input id="g_tok" type="password" value="${esc(localStorage.getItem("lp_gh_token") || "")}" autocomplete="off">
+    <div class="row"><div class="grow"><label class="f">Owner</label><input id="g_own" value="${esc(localStorage.getItem("lp_gh_owner") || "gamingwithlalu2006-prog")}"></div>
+    <div class="grow"><label class="f">Repo</label><input id="g_repo" value="${esc(localStorage.getItem("lp_gh_repo") || "lalitpaid-push")}"></div>
+    <div class="grow"><label class="f">Workflow</label><input id="g_wf" value="${esc(localStorage.getItem("lp_gh_wf") || "notify.yml")}"></div></div>
+    <div class="btns"><button class="btn" id="g_save">Save push settings</button><button class="btn ghost" id="g_test">Send test notification</button></div></div>
+  <div class="card"><h3>Firebase project</h3><p class="muted">Connected as <code>${esc(JSON.parse(localStorage.getItem("lp_fb_cfg") || "{}").projectId || "-")}</code></p>
+    <div class="btns"><button class="btn danger" id="fb_reset">Change Firebase project</button></div></div>`;
+  $("#s_lpick").onclick = async () => { const r = await pickImages(192, true, false); if (r[0]) { logo = r[0]; $("#s_lp").src = logo; $("#s_logo").value = ""; } };
+  $("#s_save").onclick = async () => {
+    const v = id => $(id).value.trim();
+    try {
+      await setDoc(doc(db, "config", "tgPaid"), { url: v("#s_tgp") });
+      await setDoc(doc(db, "config", "tgPremium"), { url: v("#s_tgm") });
+      await setDoc(doc(db, "config", "main"), {
+        telegram: v("#s_tg"), logo: logo || v("#s_logo"), title: v("#s_title"), subtitle: v("#s_sub"), footer: v("#s_foot"),
+        latestVersion: v("#s_ver"), updateUrl: v("#s_upd"), maintenance: $("#s_maint").checked, maintenanceMsg: v("#s_mm"), updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("Settings saved");
+    } catch (e) { toast(e.message); }
+  };
+  const saveGh = () => { localStorage.setItem("lp_gh_token", $("#g_tok").value.trim()); localStorage.setItem("lp_gh_owner", $("#g_own").value.trim()); localStorage.setItem("lp_gh_repo", $("#g_repo").value.trim()); localStorage.setItem("lp_gh_wf", $("#g_wf").value.trim()); };
+  $("#g_save").onclick = () => { saveGh(); toast("Push settings saved"); };
+  $("#g_test").onclick = async () => { saveGh(); const r = await sendPush("Test notification", "Push notifications are working."); toast(r.ok ? "Test sent" : "Failed: " + r.msg); };
+  $("#fb_reset").onclick = () => confirmBox("Change Firebase project?", "You will need to paste a Firebase config again.", "Change", () => { localStorage.removeItem("lp_fb_cfg"); location.reload(); });
+}
+
+boot();
+</script>
+</body>
+</html>
