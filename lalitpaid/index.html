@@ -612,6 +612,8 @@ async function vSettings() {
     <label class="f">Footer text</label><input id="s_foot" value="${g("footer")}" placeholder="e.g. © LalitPaid · Lalit Creative">
     <label class="f">Latest app version (users on an older version see an update prompt)</label><input id="s_ver" value="${g("latestVersion")}" placeholder="e.g. 2.1.0">
     <label class="f">Update link</label><input id="s_upd" value="${g("updateUrl")}" placeholder="https://... (update download link)">
+    <label class="f">Minimum required version (FORCE update: older versions are locked)</label><input id="s_min" value="${g("minVersion")}" placeholder="e.g. 2.0.0">
+    <label class="f">Update screen message (optional)</label><input id="s_um" value="${g("updateMsg")}" placeholder="e.g. A new version is available. Please update the app.">
     <label class="f">Maintenance message (shown when maintenance is ON)</label><input id="s_mm" value="${g("maintenanceMsg")}" placeholder="e.g. We are updating, please come back soon">
     <div class="chk"><input type="checkbox" id="s_maint" ${c.maintenance ? "checked" : ""}><label for="s_maint">Maintenance mode ON (the entire app is closed)</label></div>
     <div class="btns"><button class="btn" id="s_save">Save settings</button></div></div>
@@ -631,7 +633,7 @@ async function vSettings() {
       await setDoc(doc(db, "config", "tgPremium"), { url: v("#s_tgm") });
       await setDoc(doc(db, "config", "main"), {
         telegram: v("#s_tg"), logo: logo || v("#s_logo"), title: v("#s_title"), subtitle: v("#s_sub"), footer: v("#s_foot"),
-        latestVersion: v("#s_ver"), updateUrl: v("#s_upd"), maintenance: $("#s_maint").checked, maintenanceMsg: v("#s_mm"), updatedAt: serverTimestamp()
+        latestVersion: v("#s_ver"), updateUrl: v("#s_upd"), minVersion: v("#s_min"), updateMsg: v("#s_um"), maintenance: $("#s_maint").checked, maintenanceMsg: v("#s_mm"), updatedAt: serverTimestamp()
       }, { merge: true });
       toast("Settings saved");
     } catch (e) { toast(e.message); }
